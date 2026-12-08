@@ -1,0 +1,184 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>العراق TV | كرة القدم</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080e19;color:#fff;font-family:Arial,sans-serif}
+header{background:#111d30;padding:17px;display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #d92332}
+.logo{font-size:25px;font-weight:900}
+.logo span{color:#ed3445}
+header small{display:block;color:#8998ad;font-size:9px;letter-spacing:2px;margin-top:4px}
+.live{color:#20d99a;font-size:12px}
+.hero{margin:16px;padding:25px 18px;border-radius:17px;background:linear-gradient(120deg,#263b59,#111a2c);border:1px solid #344760}
+.hero small{color:#ffc45d}
+.hero h1{font-size:25px;margin:12px 0}
+.hero p{font-size:13px;color:#b5c1d1;line-height:1.8}
+nav{display:flex;gap:8px;padding:12px;overflow-x:auto;background:#101a2a;position:sticky;top:0;z-index:5}
+nav button{border:0;background:#23334b;color:#dce5f1;padding:11px 16px;border-radius:9px;white-space:nowrap;font-weight:bold}
+nav button.active{background:#d92332;color:white}
+main{padding:16px;max-width:850px;margin:auto}
+.heading{display:flex;justify-content:space-between;align-items:center;margin:8px 0 17px}
+.heading h2{font-size:19px}
+.heading span{font-size:11px;color:#91a0b5}
+.card{background:#142137;border:1px solid #293c57;border-radius:14px;padding:16px;margin-bottom:13px}
+.card h3{margin:0 0 9px;font-size:16px}
+.card p{color:#aebbd0;font-size:13px;line-height:1.8}
+.match{background:#142137;border:1px solid #293c57;border-radius:14px;padding:15px;margin-bottom:13px}
+.matchtop{display:flex;justify-content:space-between;color:#a9b7ca;font-size:11px}
+.teams{display:grid;grid-template-columns:1fr auto 1fr;text-align:center;align-items:center;padding:22px 0}
+.team{font-weight:bold;font-size:14px}
+.team .symbol{font-size:29px;display:block;margin-bottom:8px}
+.vs{color:#ffc45d;font-weight:bold}
+.empty{text-align:center;background:#121e30;border:1px dashed #40516b;border-radius:14px;padding:35px 15px;color:#aebbd0;line-height:2}
+.empty .ball{font-size:35px}
+.news{display:flex;gap:12px;align-items:center}
+.newsicon{background:#263b58;border-radius:10px;padding:15px;font-size:24px}
+.news a{color:#fff;text-decoration:none;font-weight:bold;font-size:14px}
+.news small{display:block;color:#8d9db3;margin-top:7px}
+footer{text-align:center;border-top:1px solid #26354a;margin-top:35px;padding:25px;color:#8392a8;font-size:12px}
+footer strong{font-size:20px;color:white}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">🇮🇶 العراق <span>TV</span>
+ <small>IRAQ FOOTBALL NETWORK</small></div>
+ <div class="live">● رياضة مباشرة</div>
+</header>
+
+<section class="hero">
+ <small>⚽ منصتك الرياضية العراقية</small>
+ <h1>عالم كرة القدم بين يديك</h1>
+ <p>تابع المباريات والنتائج والأخبار الرياضية وأهم البطولات من مكان واحد.</p>
+</section>
+
+<nav>
+ <button class="active" onclick="tab('matches',this)">⚽ المباريات</button>
+ <button onclick="tab('live',this)">🔴 مباشر</button>
+ <button onclick="tab('results',this)">🏆 النتائج</button>
+ <button onclick="tab('news',this)">📰 الأخبار</button>
+ <button onclick="tab('leagues',this)">🌍 الدوريات</button>
+</nav>
+
+<main>
+ <div class="heading">
+  <h2 id="title">⚽ مباريات اليوم</h2>
+  <span id="today"></span>
+ </div>
+ <div id="content">
+  <div class="empty">
+   <div class="ball">⚽</div>
+   جارٍ تحميل المباريات...
+  </div>
+ </div>
+</main>
+
+<footer>
+ <strong>🇮🇶 العراق TV</strong>
+ <p>كل أخبار ومباريات كرة القدم في مكان واحد</p>
+ IRAQ TV © 2026
+</footer>
+
+<script>
+const today=new Date();
+document.getElementById('today').textContent=
+today.toLocaleDateString('ar-IQ');
+
+let current='matches';
+
+async function getData(file){
+ try{
+  const response=await fetch(file+'?v='+Date.now());
+  if(!response.ok) return [];
+  return await response.json();
+ }catch(e){return []}
+}
+
+function tab(section,button){
+ current=section;
+ document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+ button.classList.add('active');
+ show();
+}
+
+async function show(){
+ const content=document.getElementById('content');
+ const title=document.getElementById('title');
+
+ const names={
+ matches:'⚽ مباريات اليوم',
+ live:'🔴 المباريات المباشرة',
+ results:'🏆 النتائج',
+ news:'📰 آخر الأخبار',
+ leagues:'🌍 الدوريات والبطولات'
+ };
+ title.textContent=names[current];
+
+ if(current==='news'){
+  const news=await getData('news.json');
+  content.innerHTML=news.length?news.map(n=>`
+   <div class="card news">
+    <div class="newsicon">📰</div>
+    <div><a href="${safeURL(n.url)}" target="_blank" rel="noopener">${escapeHTML(n.title)}</a>
+    <small>${escapeHTML(n.source||'مصدر الخبر')}</small></div>
+   </div>`).join(''):empty('لا توجد أخبار متاحة حالياً');
+  return;
+ }
+
+ if(current==='leagues'){
+  content.innerHTML=['الدوري العراقي','الدوري الإنجليزي','الدوري الإسباني','الدوري الإيطالي','الدوري الألماني','دوري أبطال أوروبا'].map(x=>`
+   <div class="card"><h3>🏆 ${x}</h3></div>`).join('');
+  return;
+ }
+
+ const games=await getData('matches.json');
+ let filtered=games.filter(g=>{
+  if(current==='live')return g.status==='live';
+  if(current==='results')return g.status==='finished';
+  return true;
+ });
+
+ if(!filtered.length){
+  content.innerHTML=empty('لا توجد مباريات حالياً');
+  return;
+ }
+
+ content.innerHTML=filtered.map(g=>`
+ <div class="match">
+  <div class="matchtop">
+   <span>${escapeHTML(g.league||'مباراة')}</span>
+   <span>${escapeHTML(g.time||'')}</span>
+  </div>
+  <div class="teams">
+   <div class="team"><span class="symbol">${escapeHTML(g.home_icon||'⚽')}</span>${escapeHTML(g.home)}</div>
+   <div class="vs">${g.status==='finished'?escapeHTML(g.home_score)+' - '+escapeHTML(g.away_score):'VS'}</div>
+   <div class="team"><span class="symbol">${escapeHTML(g.away_icon||'⚽')}</span>${escapeHTML(g.away)}</div>
+  </div>
+  <div class="matchtop">
+   <span>${escapeHTML(g.status_label||'')}</span>
+   ${g.watch_url?`<a href="${safeURL(g.watch_url)}" target="_blank" rel="noopener" style="color:#ff6875">مشاهدة البث الرسمي</a>`:''}
+  </div>
+ </div>`).join('');
+}
+
+function empty(message){
+ return `<div class="empty"><div class="ball">⚽</div>${message}</div>`;
+}
+function escapeHTML(v){
+ return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function safeURL(v){
+ try{
+  const u=new URL(v);
+  return ['https:'].includes(u.protocol)?u.href:'#';
+ }catch(e){return '#'}
+}
+show();
+</script>
+</body>
+</html>
